@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متصفح ويب</title>
+<meta name="claude:search" content="متصفح ويب بسيط داخل صفحة واحدة. فيه تبويبات وشريط عنوان وأزرار رجوع وتقدم وتحديث وصفحة رئيسية. يعرض المواقع داخل إطار، ويبحث في ويكيبيديا إذا كتبت كلمات بدل رابط. شكله شريط أدوات مدمج مثل متصفحات سطح المكتب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&amp;display=swap">
+<style>
+:root{
+  --bg:#eef1f4; --bar:#ffffff; --tab:#dfe5ea; --tab-on:#ffffff; --ink:#18232d; --mute:#5d6b78;
+  --line:#cfd8df; --accent:#0f766e; --field:#f3f6f8; --warn:#fff4d6; --warn-ink:#6b4e00;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161c; --bar:#1a232c; --tab:#141c23; --tab-on:#1a232c; --ink:#e6edf3; --mute:#92a1ae;
+    --line:#2c3844; --accent:#2dd4bf; --field:#10161c; --warn:#3a2f0b; --warn-ink:#f3d98a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161c; --bar:#1a232c; --tab:#141c23; --tab-on:#1a232c; --ink:#e6edf3; --mute:#92a1ae;
+  --line:#2c3844; --accent:#2dd4bf; --field:#10161c; --warn:#3a2f0b; --warn-ink:#f3d98a;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#tabs{display:flex;gap:2px;padding:6px 8px 0;background:var(--tab);overflow-x:auto;flex:none}
+.tab{display:flex;align-items:center;gap:6px;min-width:110px;max-width:200px;padding:7px 10px;border-radius:10px 10px 0 0;font-size:14px;color:var(--mute);white-space:nowrap}
+.tab span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:start}
+.tab.on{background:var(--tab-on);color:var(--ink)}
+.tab .x{width:20px;height:20px;border-radius:50%;line-height:18px;font-size:15px;color:var(--mute)}
+.tab .x:hover{background:var(--line)}
+#add{width:32px;height:32px;margin:2px 4px;border-radius:50%;font-size:20px;color:var(--mute);flex:none}
+#add:hover{background:var(--line)}
+#bar{display:flex;align-items:center;gap:4px;padding:8px;background:var(--bar);border-bottom:1px solid var(--line);flex:none}
+.ic{width:36px;height:36px;border-radius:50%;font-size:18px;display:grid;place-items:center;flex:none}
+.ic:hover:not(:disabled){background:var(--field)}
+.ic:disabled{opacity:.35;cursor:default}
+#url{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:19px;padding:0 16px;background:var(--field);color:var(--ink);font:inherit;font-size:15px;direction:ltr;text-align:left}
+#url::placeholder{direction:rtl;color:var(--mute)}
+#hint{display:none;padding:8px 14px;background:var(--warn);color:var(--warn-ink);font-size:14px;flex:none}
+#hint.show{display:block}
+#hint button{color:inherit;text-decoration:underline;font-weight:700;margin-inline-start:6px}
+#view{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#home{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#home.show{display:flex}
+#home h1{margin:0;font-size:30px}
+#home p{margin:0;color:var(--mute);max-width:36ch}
+#sites{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#sites button{padding:10px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bar);font-size:15px}
+#sites button:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:520px){.ic.opt{display:none}}
+</style>
+</head>
+<body>
+<div id="tabs"><button id="add" title="تبويب جديد" aria-label="تبويب جديد">+</button></div>
+<div id="bar">
+  <button class="ic" id="back" title="رجوع" aria-label="رجوع">→</button>
+  <button class="ic" id="fwd" title="تقدم" aria-label="تقدم">←</button>
+  <button class="ic" id="reload" title="تحديث" aria-label="تحديث">⟳</button>
+  <button class="ic opt" id="homeBtn" title="الصفحة الرئيسية" aria-label="الصفحة الرئيسية">⌂</button>
+  <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب رابط أو كلمات للبحث">
+  <button class="ic" id="ext" title="فتح في نافذة جديدة" aria-label="فتح في نافذة جديدة">↗</button>
+</div>
+<div id="hint">إذا بقيت الصفحة فاضية، فالموقع يمنع عرضه داخل المتصفح. <button id="hintOpen">افتحه في نافذة جديدة</button></div>
+<div id="view">
+  <div id="home">
+    <h1>متصفح ويب</h1>
+    <p>اكتب رابط موقع أو كلمات للبحث في ويكيبيديا، أو اختر موقع من الأسفل.</p>
+    <div id="sites"></div>
+  </div>
+  <iframe id="frame" title="محتوى الصفحة" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div>
+<script>
+(function(){
+  var SITES=[["ويكيبيديا","https://ar.wikipedia.org/"],["OpenStreetMap","https://www.openstreetmap.org/"],["MDN","https://developer.mozilla.org/ar/"],["أرشيف الإنترنت","https://archive.org/"]];
+  var tabs=[],cur=null,nid=1;
+  var $=function(id){return document.getElementById(id)};
+  var frame=$("frame"),url=$("url"),home=$("home"),hint=$("hint"),tabBar=$("tabs");
+
+  function normalize(v){
+    v=v.trim(); if(!v) return "";
+    if(/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) return v;
+    if(/^[^\s]+\.[a-z]{2,}([\/:?#].*)?$/i.test(v) || /^localhost(:\d+)?/i.test(v)) return "https://"+v;
+    return "https://ar.wikipedia.org/w/index.php?search="+encodeURIComponent(v);
+  }
+  function titleOf(u){ try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "صفحة"} }
+
+  function newTab(u){
+    var t={id:nid++,hist:[],i:-1};
+    tabs.push(t); cur=t; if(u) push(t,u); render();
+  }
+  function push(t,u){ t.hist=t.hist.slice(0,t.i+1); t.hist.push(u); t.i=t.hist.length-1; }
+  function here(t){ return t.i>=0?t.hist[t.i]:""; }
+
+  function go(v){
+    var u=normalize(v); if(!u) return;
+    push(cur,u); render();
+  }
+  function render(){
+    var u=here(cur);
+    url.value=u;
+    if(u){ home.classList.remove("show"); if(frame.dataset.u!==u){frame.dataset.u=u;frame.src=u;} frame.style.display="block"; hint.classList.add("show"); }
+    else { frame.style.display="none"; frame.removeAttribute("src"); frame.dataset.u=""; home.classList.add("show"); hint.classList.remove("show"); }
+    $("back").disabled=cur.i<=0; $("fwd").disabled=cur.i>=cur.hist.length-1;
+    drawTabs();
+  }
+  function drawTabs(){
+    Array.prototype.slice.call(tabBar.querySelectorAll(".tab")).forEach(function(n){n.remove()});
+    var add=$("add");
+    tabs.forEach(function(t){
+      var b=document.createElement("div"); b.className="tab"+(t===cur?" on":""); b.setAttribute("role","button"); b.tabIndex=0;
+      var s=document.createElement("span"); s.textContent=here(t)?titleOf(here(t)):"تبويب جديد";
+      var x=document.createElement("button"); x.className="x"; x.textContent="×"; x.setAttribute("aria-label","إغلاق التبويب");
+      x.onclick=function(e){e.stopPropagation();closeTab(t)};
+      b.onclick=function(){cur=t;frame.dataset.u="";render()};
+      b.onkeydown=function(e){if(e.key==="Enter"){cur=t;frame.dataset.u="";render()}};
+      b.appendChild(s); b.appendChild(x); tabBar.insertBefore(b,add);
+    });
+  }
+  function closeTab(t){
+    var k=tabs.indexOf(t); tabs.splice(k,1);
+    if(!tabs.length){ newTab(); return; }
+    if(cur===t){ cur=tabs[Math.max(0,k-1)]; frame.dataset.u=""; }
+    render();
+  }
+
+  $("add").onclick=function(){newTab()};
+  $("back").onclick=function(){ if(cur.i>0){cur.i--;frame.dataset.u="";render();} };
+  $("fwd").onclick=function(){ if(cur.i<cur.hist.length-1){cur.i++;frame.dataset.u="";render();} };
+  $("reload").onclick=function(){ var u=here(cur); if(u){frame.dataset.u="";frame.src="about:blank";setTimeout(function(){render()},30);} };
+  $("homeBtn").onclick=function(){ push(cur,""); render(); };
+  function openExt(){ var u=here(cur); if(u) window.open(u,"_blank","noopener"); }
+  $("ext").onclick=openExt; $("hintOpen").onclick=openExt;
+  url.addEventListener("keydown",function(e){ if(e.key==="Enter"){ go(url.value); url.blur(); } });
+  url.addEventListener("focus",function(){ url.select(); });
+
+  var sb=$("sites");
+  SITES.forEach(function(s){ var b=document.createElement("button"); b.textContent=s[0]; b.onclick=function(){go(s[1])}; sb.appendChild(b); });
+
+  newTab();
+})();
+</script>
+</body>
+</html>
